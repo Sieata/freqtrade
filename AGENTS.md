@@ -210,7 +210,7 @@
 - 回测不含滑点；摩擦测试用 `--fee` 覆盖。
 - **`.sh` 工具链已加固（2026-09-21）**：ensure-data / refresh_all / paper_start*
   全部改为纯 bash 内建 + venv python，不再依赖 dirname/sed/tr/cut/shasum/mkdir/nohup/cat/date，
-  受限 shell（如 WorkBuddy 内置 bash，PATH 无基础命令）可直接运行；SHA 校验用 python hashlib，
+  受限 shell（如受限沙箱 bash，PATH 无基础命令）可直接运行；SHA 校验用 python hashlib，
   与 shasum 结果一致（四个冻结 SHA 已实测比对通过）。但**临时拼的命令行**仍会踩 PATH 缺失
   （ls/grep/tail/cat 等）——过滤输出用 `python -c`；且 `for` 循环等复合结构会触发沙箱
   wsl.exe 黑名单，一律内联展开，不要写循环。
