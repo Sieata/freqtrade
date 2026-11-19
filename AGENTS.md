@@ -7,9 +7,9 @@
 
 - **目标只有一个**：把 WeekendReverseV2（引擎）+ OIFlushV2（唯一过 Tier B 的臂）推到可实盘。
 - 在用策略 4 个：V2、OIFlushV2、FundingSqueezeV1L / BigMoveV1。其余在 `strategies/archive/`。
-  **⚠️ paper forward-test 从未运行**（2026-10-19 确认：三个 dry-run db 全零交易，
-  本机无 paper 设备，RESEARCH 26.10）。任何"paper 进行中 / 已跑 N 月"的表述都是错的；
-  V2/OI 的证据只有回测。启动 paper 前先读 RESEARCH 顶部待决 1。
+  **paper forward-test 自 2026-11-08 起在本机运行**（V2:8080 / OI:8082，Task Scheduler 承载，
+  见下节「常用命令」）。2026-10-19 检查时三个 dry-run db 还全零交易，当时「从未运行 / 证据只有回测」
+  的结论已过期；现在 V2 有持仓与成交、OI 尚未开仓。
 - **已收线，未经用户明确要求不得重启**：新策略族搜索、套利/市场中性（含 H8c 模拟器）、单品种 CTA、
   合成期权。对应脚本在 `user_data/scripts/archive/`（未迁移 research_lib，复用前先迁移）。
 - 不再扩建分析框架；工具层只做维护（bug 修复 + 单测）。
@@ -167,7 +167,7 @@
 
 - **`user_data/strategies/WeekendReverseV2.py` 不可改动**（V1 已于 2026-10-07 退役归档）：SHA 已冻结，
   改动 = 冻结指纹失效，须重走 VAL 并记入 VAL 窥视台账（paper/FREEZE_V2.md）。改参数做实验用副本或策略参数文件。
-- paper 尚未启动（见上节）；启动后 forward-test 期间只记录不改参数，判据见 `user_data/paper/FREEZE_V2.md`。
+- paper forward-test 期间只记录不改参数，判据见 `user_data/paper/FREEZE_V2.md`。
 
 ## 上游同步（2026-11-02 起固定节奏）
 
