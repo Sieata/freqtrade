@@ -1,7 +1,7 @@
 # AGENTS.md — 本仓库工作常识（给 AI 会话 / 新会话速查）
 
 > 详细版（症状→根因→解法）：`user_data/docs/ENGINEERING_NOTES.md`。
-> 策略研究纪律：`STRATEGY_WORKFLOW.md`；研究结论与失败记录：`RESEARCH.md`（顶部「当前状态」= 一页总览）。
+> 策略研究纪律：`user_data/docs/STRATEGY_WORKFLOW.md`；研究结论与失败记录：`user_data/docs/RESEARCH.md`（顶部「当前状态」= 一页总览）。
 
 ## 项目方向（2026-10-07 起：收缩，挖出可用策略）
 
