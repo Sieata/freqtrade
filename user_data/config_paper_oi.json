@@ -35,13 +35,15 @@
     },
     "exchange": {
         "name": "binance",
+        "enable_ws": false,
         "key": "",
         "secret": "",
         "ccxt_config": {
             "options": {
                 "defaultType": "future"
             },
-            "aiohttp_trust_env": true
+            "aiohttp_trust_env": true,
+            "requests_trust_env": true
         },
         "ccxt_async_config": {},
         "pair_whitelist": [
