@@ -108,6 +108,8 @@ def _task_name(arm):
 
 
 def _sch_raw(args, timeout=60):
+    # schtasks 的输出随系统语言本地化（中文 Windows 是「成功」），不能匹配 "SUCCESS" 判断成败，
+    # 一律以返回码为准（2026-11-19 修复：中文环境下重启工具误判失败、旧进程已杀新进程没起）。
     r = subprocess.run(["schtasks.exe"] + args, capture_output=True, text=True, timeout=timeout)
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
@@ -170,7 +172,7 @@ def _harden_task(task):
         tmp.unlink()
     except OSError:
         pass
-    if rc != 0 or "SUCCESS" not in out.upper():
+    if rc != 0:
         return False, f"重建失败 rc={rc}: {out.strip()[:200]}"
     return True, "safe settings applied"
 
@@ -223,7 +225,7 @@ def _launch(arm, dry_run=False):
 
     _sch(["/Delete", "/TN", task, "/F"])  # 容忍不存在
     rc, out = _sch(["/Create", "/TN", task, "/TR", str(bat), "/SC", "MINUTE", "/MO", "30", "/F"])
-    if rc != 0 or "SUCCESS" not in out.upper():
+    if rc != 0:
         print(f"[!] {arm}: 计划任务创建失败 rc={rc}\n{out.strip()[:400]}")
         return None
     # 关键：schtasks 默认 Settings 会在电池/空闲切换时停任务、且无 PT0S 执行时限 →
@@ -232,7 +234,7 @@ def _launch(arm, dry_run=False):
     if not h_ok:
         print(f"[!] {arm}: 任务已创建但加固失败（settings 可能致意外停机）: {h_msg}")
     rc, out = _sch(["/Run", "/TN", task])
-    if rc != 0 or "SUCCESS" not in out.upper():
+    if rc != 0:
         print(f"[!] {arm}: 计划任务启动失败 rc={rc}\n{out.strip()[:400]}")
         return None
     print(f"[task] {arm}: 已注册 {task}（/SC MINUTE /MO 30, .bat 包装, safe settings）并启动")
