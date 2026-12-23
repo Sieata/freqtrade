@@ -50,7 +50,6 @@ user_data/data/external/*
 freqtrade-plot.html
 freqtrade-profit-plot.html
 freqtrade/rpc/api_server/ui/*
-build_helpers/ta-lib/*
 
 # Macos related
 .DS_Store
