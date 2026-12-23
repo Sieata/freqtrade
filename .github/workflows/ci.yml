@@ -18,9 +18,11 @@ concurrency:
   cancel-in-progress: true
 permissions: {}
 
+# 非上游仓库（fork）跳过上游 CI：无 secrets / live 测试环境，必失败
 jobs:
   tests:
     name: "Tests and Linting"
+    if: github.repository_owner == 'freqtrade'
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -192,6 +194,7 @@ jobs:
 
   mypy-version-check:
     name: "Mypy Version Check"
+    if: github.repository_owner == 'freqtrade'
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -212,6 +215,7 @@ jobs:
 
   pre-commit:
     name: "Pre-commit checks"
+    if: github.repository_owner == 'freqtrade'
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -227,6 +231,7 @@ jobs:
 
   docs-check:
     name: "Documentation build"
+    if: github.repository_owner == 'freqtrade'
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -260,6 +265,7 @@ jobs:
   build-linux-online:
     # Run pytest with "live" checks
     name: "Online / live tests"
+    if: github.repository_owner == 'freqtrade'
     runs-on: ubuntu-26.04
     strategy:
       matrix:
@@ -297,7 +303,7 @@ jobs:
     needs: [build, build-linux-online]
     runs-on: ubuntu-26.04
     # Discord notification can't handle schedule events
-    if: github.event_name != 'schedule' && github.repository == 'freqtrade/freqtrade'
+    if: github.event_name != 'schedule' && github.repository == 'freqtrade/freqtrade' && github.repository_owner == 'freqtrade'
     steps:
       - name: Discord notification
         uses: sarisia/actions-status-discord@eb045afee445dc055c18d3d90bd0f244fd062708 # v1.16.0
@@ -308,7 +314,7 @@ jobs:
           webhook: ${{ secrets.DISCORD_WEBHOOK }} # zizmor: ignore[secrets-outside-env] Intentionally not using environment variable.
 
   build:
-    if: always()
+    if: always() && github.repository_owner == 'freqtrade'
     name: "Build"
     needs: [tests, docs-check, mypy-version-check, pre-commit]
     runs-on: ubuntu-26.04
@@ -363,7 +369,7 @@ jobs:
     name: "Publish Python 🐍 distribution 📦 to TestPyPI"
     needs: [build]
     runs-on: ubuntu-26.04
-    if: (github.event_name == 'release')
+    if: github.repository_owner == 'freqtrade' && (github.event_name == 'release')
     environment:
       name: testpypi
       url: https://test.pypi.org/p/freqtrade
@@ -391,7 +397,7 @@ jobs:
     name: "Publish Python 🐍 distribution 📦 to PyPI"
     needs: [build]
     runs-on: ubuntu-26.04
-    if: (github.event_name == 'release')
+    if: github.repository_owner == 'freqtrade' && (github.event_name == 'release')
     environment:
       name: pypi
       url: https://pypi.org/p/freqtrade
