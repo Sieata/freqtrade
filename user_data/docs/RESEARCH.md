@@ -1,6 +1,6 @@
 # 策略研究文档
 
-> 2026-08-05 | 永续合约 | Freqtrade 2026.10（2026-11-02 由上游 2026.8 合入）
+> 2026-08-05 | 永续合约 | Freqtrade 2026.11（2026-12-23 由上游 2026.10 合入）
 
 ---
 
@@ -3651,3 +3651,32 @@ C4（杠杆基金周变化反向、z0.5、持 5d）和 C9（CME 基差顺势、�
 **下一步（唯一可推进方向）**：把离散度分位做成 paper 旁路监控（不改 V2 源码），实盘记录信号日分位，
 等真实成交与更长 OOS 累积后再判——已列入待办，需启动 paper 才有意义。
 
+
+---
+
+## 三十八、上游引擎合并（Freqtrade 2026.11）后的两臂 TEST 复现（2026-12-23）
+
+> 背景：上游 2026.11（tag 2026-11-30；2026.10 之后 141 个提交）按 AGENTS 上游同步节奏合入
+> `upstream/stable`。本地改动集中在 `user_data/`，与上游唯一重叠是 `.gitignore`（CRLF 整体差异 +
+> 上游删 `build_helpers/ta-lib/*` 一行）→ 保留本地全部规则并跟随删除该行，无代码冲突。
+> 环境：本机 `.venv` 实为 uv 管理（**无 pip**），依赖升级改用
+> `uv pip install --python .venv/Scripts/python.exe -r requirements.txt` 与 `-e . --no-deps`。
+> ⚠️ 升级前**先停两臂**：运行中进程锁住 `.pyd`，uv 半途失败会留下半删包（本次先遇 multidict
+> 半删，用同版本 wheel 恢复后停掉两臂重做成功）。依赖升级 29 包：pandas 3.0.5→3.1.1、
+> numpy 2.5.2→2.5.5、ccxt 4.5.76→4.5.94、ta-lib 0.7.1→0.8.3、aiohttp 3.14.3→3.14.5、
+> fastapi 0.146→0.163、pydantic 2.14.1→2.14.3 等；editable 元数据 2026.8.dev0→2026.11。
+>
+> 验证（全部在新依赖下）：import 链 OK；5 个策略（V2/OI/OI Lab/FS/BigMove）加载 OK；
+> 7 个 config `show-config` OK；`user_data/scripts/tests` 全过（EXIT=0）；两臂 TEST 复现
+> （`validate_strategy.py --skip-val --no-report`，TOP10、$1,000/笔、`--cache none`；
+> 数据至 2026-12-22 20:00 UTC、接缝通过；TEST 截止 2024-08-28，不受新增数据影响）：
+
+| 策略 | 26.19 记录 TEST | 2026.11 引擎复跑 | 判定 |
+|---|---|---|---|
+| WeekendReverseV2 | 693 笔 / +$6,098 / PF 1.82 / 盈利品种 9/9 | 693 笔 / +$6,098 / PF 1.82 / 9/9 | 完全一致 |
+| OIFlushV2 | 44 笔 / +$2,497 / PF 3.84 / 盈利品种 8/8 | 44 笔 / +$2,497 / PF 3.84 / 8/8 | 完全一致 |
+
+- **结论：上游 2026.11 合并未改写两臂 TEST 段结果，26.19 及此前结论可继续引用。**
+  VAL 未重跑（不新增样本外信息）；策略 SHA 未变（V2 `1b90c90b…`、OI `d714e092…`），未改任何参数。
+- paper 两臂停用期间均无持仓（V2 15 笔已平、OI 0 笔）；升级后经 `paper_restart.py` 重建计划任务
+  并拉起：任务 Running、pong ✓、日志确认 `version='2026.11'`。**forward-test 数据连续（未影响成交）。**

@@ -175,15 +175,19 @@
   避免把上游开发中的改动带进研究/paper 分支。
 - 节奏：上游通常每月发一版（tag 形如 `2026.10`）。**发版后一周内合一次，最长不超过落后两个版本**；
   下次合入时先看 `git log $(git merge-base upstream/stable HEAD)..upstream/stable --oneline | wc -l`。
-- 流程（Windows 本机为纯 venv，无 uv，用 pip；paper 设备用 `uv sync`，两边都跟 `requirements.txt`）：
+- 流程（**本机 `.venv` 为 uv 创建、无 pip**（2026-12-23 实测），两头统一用 uv，都跟 `requirements.txt`）：
   ```bash
   git fetch upstream --tags
   git rev-list --left-right --count upstream/stable...HEAD      # 左=落后 右=本地领先
   git merge --no-ff upstream/stable                             # 冲突面通常只有 .gitignore
-  .venv/Scripts/python.exe -m pip install -r requirements.txt
-  .venv/Scripts/python.exe -m pip install -e . --no-deps        # 刷新 editable 包的版本/依赖元数据
-  .venv/Scripts/python.exe -m pip check
+  # ⚠️ 升级依赖前先停两臂（运行中进程锁 .pyd；uv 半途失败会留半删包）：
+  #   Disable-ScheduledTask paper_v2/paper_oi → API /api/v1/stop → kill freqtrade trade 进程
+  uv pip install --python .venv/Scripts/python.exe -r requirements.txt
+  uv pip install --python .venv/Scripts/python.exe -e . --no-deps   # 刷新 editable 版本/依赖元数据
+  uv pip check --python .venv/Scripts/python.exe
+  # 验证（见下）后：.venv/Scripts/python.exe user_data/scripts/paper_restart.py 重建任务并拉起两臂
   ```
+  2026-11-02 之前写的是 `python -m pip`，该命令在本机已不可用（venv 无 pip），不要再用。
 - 合并后必须验证：导入链、5 个在用策略加载、全部 config 过 `show-config`、`user_data/scripts/tests`、
   **两臂 TEST 段复现**（`validate_strategy.py --skip-val --no-report`，不跑 VAL、不写窥视台账）。
   复现结果写进 RESEARCH 新小节（范例：26.19）。上游引擎行为若有变化，逐笔对账后再引用旧结论。
