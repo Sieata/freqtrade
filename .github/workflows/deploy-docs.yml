@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   build-docs:
+    # 上游 mike 文档发布：fork 无 gh-pages 分支，非上游仓库直接跳过
+    if: github.repository_owner == 'freqtrade'
     permissions:
       contents: write #  for mike to push
     name: Deploy Docs through mike
