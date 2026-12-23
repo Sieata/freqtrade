@@ -95,7 +95,12 @@ def update_data(sel, end_day=None, verbose=True):
         old = pd.read_feather(path)
         old["date"] = pd.to_datetime(old["date"], utc=True)
         last_day = old["date"].max().floor("D")
-        day = last_day + pd.Timedelta(days=1)
+        if old["date"].max() < last_day + pd.Timedelta(hours=22):
+            # 最后一天只有半截（例如盘中留下的部分 bar）：丢弃并从该日重抓完整日包
+            old = old[old["date"] < last_day]
+            day = last_day
+        else:
+            day = last_day + pd.Timedelta(days=1)
         onboard_floor = pd.Timestamp(int(m["onboardDate"]), unit="ms", tz="UTC").floor("h")
         frames = []
         while day <= end_day:
@@ -358,6 +363,15 @@ def _harden_task(task=TASK):
     if "<ExecutionTimeLimit>" in xml:
         import re
         xml = re.sub(r"<ExecutionTimeLimit>.*?</ExecutionTimeLimit>", "<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>", xml)
+    else:
+        # schtasks 生成的 XML 可能没有该标签，但默认 72h 仍会生效；显式写入无限
+        xml = xml.replace("<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>",
+                          "<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>\n    "
+                          "<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>", 1)
+    if "<StartWhenAvailable>" not in xml:
+        xml = xml.replace("<MultipleInstancesPolicy>",
+                          "<StartWhenAvailable>true</StartWhenAvailable>\n    "
+                          "<MultipleInstancesPolicy>", 1)
     lines = [ln for ln in xml.splitlines() if ln.strip()]
     txt = "\n".join(lines).replace('encoding="UTF-8"', 'encoding="UTF-16"')
     tmp = Path(tempfile.gettempdir()) / f"_{task}_harden.xml"
