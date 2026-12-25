@@ -23,6 +23,7 @@ permissions:
 jobs:
   build-and-push:
     name: "Build and Push Devcontainer Image"
+    if: github.repository == 'freqtrade/freqtrade'
     permissions:
       packages: write # Needed to push package versions
     runs-on: ubuntu-latest

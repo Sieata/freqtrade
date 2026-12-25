@@ -16,6 +16,7 @@ permissions:
 jobs:
   auto-update:
     name: "Auto Update Binance Leverage Tiers"
+    if: github.repository == 'freqtrade/freqtrade'
     runs-on: ubuntu-latest
     environment:
       name: develop
